@@ -3,6 +3,7 @@ import morgan from "morgan";
 import cors from "cors";
 
 import contactsRouter from "./routes/contactsRouter.js";
+import "./db/models.js"; // Initialize database connection
 
 const app = express();
 

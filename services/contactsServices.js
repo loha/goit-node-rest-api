@@ -1,13 +1,9 @@
-import fs from "fs/promises";
-import path from "path";
-import { nanoid } from "nanoid";
-
-const contactsPath = path.join(process.cwd(), "db", "contacts.json");
+import { Contact } from "../db/models.js";
 
 async function listContacts() {
   try {
-    const data = await fs.readFile(contactsPath, "utf-8");
-    return JSON.parse(data);
+    const contacts = await Contact.findAll();
+    return contacts;
   } catch (error) {
     console.error("Error reading contacts:", error.message);
     return [];
@@ -16,8 +12,7 @@ async function listContacts() {
 
 async function getContactById(contactId) {
   try {
-    const contacts = await listContacts();
-    const contact = contacts.find((contact) => contact.id === contactId);
+    const contact = await Contact.findByPk(contactId);
     return contact || null;
   } catch (error) {
     console.error("Error getting contact by ID:", error.message);
@@ -27,16 +22,14 @@ async function getContactById(contactId) {
 
 async function removeContact(contactId) {
   try {
-    const contacts = await listContacts();
-    const index = contacts.findIndex((contact) => contact.id === contactId);
+    const contact = await Contact.findByPk(contactId);
     
-    if (index === -1) {
+    if (!contact) {
       return null;
     }
     
-    const [removedContact] = contacts.splice(index, 1);
-    await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2));
-    return removedContact;
+    await contact.destroy();
+    return contact;
   } catch (error) {
     console.error("Error removing contact:", error.message);
     return null;
@@ -45,16 +38,12 @@ async function removeContact(contactId) {
 
 async function addContact(name, email, phone) {
   try {
-    const contacts = await listContacts();
-    const newContact = {
-      id: nanoid(),
+    const newContact = await Contact.create({
       name,
       email,
       phone,
-    };
+    });
     
-    contacts.push(newContact);
-    await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2));
     return newContact;
   } catch (error) {
     console.error("Error adding contact:", error.message);
@@ -64,19 +53,37 @@ async function addContact(name, email, phone) {
 
 async function updateContact(contactId, data) {
   try {
-    const contacts = await listContacts();
-    const index = contacts.findIndex((contact) => contact.id === contactId);
+    const contact = await Contact.findByPk(contactId);
     
-    if (index === -1) {
+    if (!contact) {
       return null;
     }
     
     // Update only the fields that are provided
-    contacts[index] = { ...contacts[index], ...data };
-    await fs.writeFile(contactsPath, JSON.stringify(contacts, null, 2));
-    return contacts[index];
+    await contact.update(data);
+    return contact;
   } catch (error) {
     console.error("Error updating contact:", error.message);
+    return null;
+  }
+}
+
+async function updateStatusContact(contactId, body) {
+  try {
+    const contact = await Contact.findByPk(contactId);
+    
+    if (!contact) {
+      return null;
+    }
+    
+    // Update only the favorite field
+    if (body.favorite !== undefined) {
+      await contact.update({ favorite: body.favorite });
+    }
+    
+    return contact;
+  } catch (error) {
+    console.error("Error updating contact status:", error.message);
     return null;
   }
 }
@@ -87,4 +94,5 @@ export default {
   removeContact,
   addContact,
   updateContact,
+  updateStatusContact,
 };
