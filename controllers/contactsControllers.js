@@ -4,7 +4,9 @@ import { createContactSchema, updateContactSchema, updateStatusContactSchema } f
 
 export const getAllContacts = async (req, res, next) => {
   try {
-    const contacts = await contactsService.listContacts();
+    const userId = req.user.id;
+    const { favorite, page = 1, limit = 20 } = req.query;
+    const contacts = await contactsService.listContacts(userId, favorite, page, limit);
     res.status(200).json(contacts);
   } catch (error) {
     next(error);
@@ -14,7 +16,8 @@ export const getAllContacts = async (req, res, next) => {
 export const getOneContact = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const contact = await contactsService.getContactById(id);
+    const userId = req.user.id;
+    const contact = await contactsService.getContactById(id, userId);
     
     if (!contact) {
       throw HttpError(404, "Not found");
@@ -29,7 +32,8 @@ export const getOneContact = async (req, res, next) => {
 export const deleteContact = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const contact = await contactsService.removeContact(id);
+    const userId = req.user.id;
+    const contact = await contactsService.removeContact(id, userId);
     
     if (!contact) {
       throw HttpError(404, "Not found");
@@ -49,8 +53,9 @@ export const createContact = async (req, res, next) => {
       throw HttpError(400, error.message);
     }
     
-    const { name, email, phone } = req.body;
-    const newContact = await contactsService.addContact(name, email, phone);
+    const { name, email, phone, favorite } = req.body;
+    const userId = req.user.id;
+    const newContact = await contactsService.addContact(name, email, phone, userId, favorite);
     
     res.status(201).json(newContact);
   } catch (error) {
@@ -72,7 +77,8 @@ export const updateContact = async (req, res, next) => {
     }
     
     const { id } = req.params;
-    const updatedContact = await contactsService.updateContact(id, req.body);
+    const userId = req.user.id;
+    const updatedContact = await contactsService.updateContact(id, req.body, userId);
     
     if (!updatedContact) {
       throw HttpError(404, "Not found");
@@ -93,7 +99,8 @@ export const updateStatusContact = async (req, res, next) => {
     }
     
     const { contactId } = req.params;
-    const updatedContact = await contactsService.updateStatusContact(contactId, req.body);
+    const userId = req.user.id;
+    const updatedContact = await contactsService.updateStatusContact(contactId, req.body, userId);
     
     if (!updatedContact) {
       throw HttpError(404, "Not found");

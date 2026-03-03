@@ -3,6 +3,8 @@ import morgan from "morgan";
 import cors from "cors";
 
 import contactsRouter from "./routes/contactsRouter.js";
+import authRouter from "./routes/authRouter.js";
+import authenticateToken from "./helpers/authenticateToken.js";
 import "./db/models.js"; // Initialize database connection
 
 const app = express();
@@ -11,7 +13,8 @@ app.use(morgan("tiny"));
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/contacts", contactsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/contacts", authenticateToken, contactsRouter);
 
 app.use((_, res) => {
   res.status(404).json({ message: "Route not found" });

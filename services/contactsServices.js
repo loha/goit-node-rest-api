@@ -1,8 +1,20 @@
 import { Contact } from "../db/models.js";
 
-async function listContacts() {
+async function listContacts(userId, favorite = null, page = 1, limit = 20) {
   try {
-    const contacts = await Contact.findAll();
+    const offset = (page - 1) * limit;
+    const where = { owner: userId };
+    
+    if (favorite !== null) {
+      where.favorite = favorite === 'true' || favorite === true;
+    }
+    
+    const contacts = await Contact.findAll({
+      where,
+      limit: parseInt(limit),
+      offset: parseInt(offset),
+      order: [['createdAt', 'DESC']],
+    });
     return contacts;
   } catch (error) {
     console.error("Error reading contacts:", error.message);
@@ -10,21 +22,26 @@ async function listContacts() {
   }
 }
 
-async function getContactById(contactId) {
+async function getContactById(contactId, userId) {
   try {
     const contact = await Contact.findByPk(contactId);
-    return contact || null;
+    
+    if (!contact || contact.owner !== userId) {
+      return null;
+    }
+    
+    return contact;
   } catch (error) {
     console.error("Error getting contact by ID:", error.message);
     return null;
   }
 }
 
-async function removeContact(contactId) {
+async function removeContact(contactId, userId) {
   try {
     const contact = await Contact.findByPk(contactId);
     
-    if (!contact) {
+    if (!contact || contact.owner !== userId) {
       return null;
     }
     
@@ -36,12 +53,14 @@ async function removeContact(contactId) {
   }
 }
 
-async function addContact(name, email, phone) {
+async function addContact(name, email, phone, userId, favorite = false) {
   try {
     const newContact = await Contact.create({
       name,
       email,
       phone,
+      favorite,
+      owner: userId,
     });
     
     return newContact;
@@ -51,11 +70,11 @@ async function addContact(name, email, phone) {
   }
 }
 
-async function updateContact(contactId, data) {
+async function updateContact(contactId, data, userId) {
   try {
     const contact = await Contact.findByPk(contactId);
     
-    if (!contact) {
+    if (!contact || contact.owner !== userId) {
       return null;
     }
     
@@ -68,11 +87,11 @@ async function updateContact(contactId, data) {
   }
 }
 
-async function updateStatusContact(contactId, body) {
+async function updateStatusContact(contactId, body, userId) {
   try {
     const contact = await Contact.findByPk(contactId);
     
-    if (!contact) {
+    if (!contact || contact.owner !== userId) {
       return null;
     }
     

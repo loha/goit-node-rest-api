@@ -1,4 +1,4 @@
-import sequelize, { Contact } from '../db/models.js';
+import sequelize, { Contact, User } from '../db/models.js';
 
 async function migrate() {
   try {

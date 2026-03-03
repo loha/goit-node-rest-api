@@ -12,6 +12,39 @@ try {
   process.exit(1);
 }
 
+export const User = sequelize.define(
+  'user',
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    subscription: {
+      type: DataTypes.ENUM,
+      values: ['starter', 'pro', 'business'],
+      defaultValue: 'starter',
+    },
+    token: {
+      type: DataTypes.STRING,
+      defaultValue: null,
+    },
+  },
+  {
+    timestamps: true,
+    tableName: 'users',
+  }
+);
+
 export const Contact = sequelize.define(
   'contact',
   {
@@ -36,11 +69,19 @@ export const Contact = sequelize.define(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    owner: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
   },
   {
     timestamps: true,
     tableName: 'contacts',
   }
 );
+
+// Define relationships
+User.hasMany(Contact, { foreignKey: 'owner' });
+Contact.belongsTo(User, { foreignKey: 'owner' });
 
 export default sequelize;
