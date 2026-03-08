@@ -1,11 +1,16 @@
 import { jest } from '@jest/globals';
 
-// Mock the database models before importing the controller
+// Mock DB models
 jest.unstable_mockModule('../db/models.js', () => ({
   User: {
     findOne: jest.fn(),
     create: jest.fn(),
   },
+}));
+
+// Mock sendEmail so no real SMTP calls happen
+jest.unstable_mockModule('../helpers/sendEmail.js', () => ({
+  default: jest.fn().mockResolvedValue(undefined),
 }));
 
 const { login } = await import('../controllers/authControllers.js');
@@ -42,6 +47,7 @@ describe('login controller', () => {
       email: 'test@example.com',
       password: hashedPassword,
       subscription: 'starter',
+      verify: true,
       token: null,
       update: jest.fn().mockResolvedValue(true),
     });
@@ -59,6 +65,7 @@ describe('login controller', () => {
       email: 'test@example.com',
       password: hashedPassword,
       subscription: 'starter',
+      verify: true,
       token: null,
       update: jest.fn().mockResolvedValue(true),
     });
@@ -79,6 +86,7 @@ describe('login controller', () => {
       email: 'test@example.com',
       password: hashedPassword,
       subscription: 'starter',
+      verify: true,
       token: null,
       update: jest.fn().mockResolvedValue(true),
     });

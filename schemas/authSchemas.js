@@ -15,3 +15,7 @@ export const updateSubscriptionSchema = Joi.object({
     .valid('starter', 'pro', 'business')
     .required(),
 });
+
+export const resendVerificationSchema = Joi.object({
+  email: Joi.string().email().required(),
+});
